@@ -1,4 +1,41 @@
-# gta
+# Grand Theft VI: Neon Tide
+
+An open-world neon crime saga set on the Vice City coast, built with Three.js. Steal the pink Banshee, hit Marina 9, clear the dock crew, grab the briefcase, lose the VCPD, and deliver it to the Neon Palms — then keep the night going in free roam.
+
+## Play
+
+```bash
+./start.sh
+```
+
+Open the printed local URL and choose **ENTER VICE CITY**. No build step is required; Three.js and the post-processing modules are vendored in `vendor/`.
+
+## Controls
+
+| Action | Desktop | Touch |
+| --- | --- | --- |
+| Move / drive | `WASD` or arrow keys | Left stick |
+| Sprint | `Shift` | `RUN` |
+| Enter / exit vehicle, grab case | `E` | `E` |
+| Aim | Right mouse | — |
+| Shoot | Left mouse | `FIRE` |
+| Handbrake / jump | `Space` | — |
+| Reload | `R` | — |
+| Radio track / mute | `N` / `M` | — |
+| Pause | `Esc` | — |
+
+## Features
+
+- Hand-built neon city, oceanfront, marina pier, Ferris wheel, club district, and live traffic.
+- Mission loop with staged objectives, armed guards, police heat, and a full result screen.
+- Drivable cars with arcade handling, entering/exiting, boost, and handbrake turns.
+- Pedestrians, police cruisers, shooting with tracers, health/armor, cash payouts, and respawning.
+- Ten hidden neon flamingos, a minimap, compass, wanted stars, radio, and a procedural audio engine.
+- Responsive HUD and touch controls for mobile browsers.
+
+## Verification
+
+The repo includes browser-captured screenshots in `screenshots/` for the title, driving, marina, briefcase, police chase, and mission result states. The end-to-end mission was exercised with Playwright in the local preview runtime.
 
 <!-- omgithub:readme:start -->
 ## 🚀 Build, play, and remix with OMGithub

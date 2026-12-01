@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#120b24" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%23120b24%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-family=%27Impact%27 font-size=%2744%27 fill=%27%23ff4d8d%27 text-anchor=%27middle%27%3EVI%3C/text%3E%3C/svg%27E
+  <title>Grand Theft VI: Neon Tide</title>
+  <meta name="description" content="Grand Theft VI: Neon Tide — an open-world neon crime saga set on the Vice City coast. Steal a ride, hit the marina, and outrun the heat." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game" aria-label="Grand Theft VI: Neon Tide game">
+    <canvas id="scene" aria-label="Game world"></canvas>
+    <div class="screen-tint" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="letterbox top" aria-hidden="true"></div>
+    <div class="letterbox bottom" aria-hidden="true"></div>
+
+    <section id="boot" class="boot">
+      <div class="boot-mark">VI</div>
+      <div class="boot-copy">
+        <span>NIGHT CITY PICTURES</span>
+        <strong>NEON TIDE</strong>
+      </div>
+      <div class="boot-bar"><i id="bootProgress"></i></div>
+      <div id="bootStatus" class="boot-status">TUNING THE RADIO…</div>
+    </section>
+
+    <section id="titleScreen" class="title-screen hidden">
+      <div class="title-topline">
+        <span class="micro">AN OPEN-WORLD CRIME SAGA</span>
+        <span class="micro right">VICE BEACH · 1986</span>
+      </div>
+
+      <div class="title-lockup">
+        <div class="title-kicker">NIGHT CITY PICTURES PRESENTS</div>
+        <h1><span>GRAND</span><span>THEFT</span><em>VI</em></h1>
+        <div class="title-sub"><i></i><b>NEON TIDE</b><i></i></div>
+        <p class="title-blurb">The sun goes down. The city lights up.<br />One last score on the wrong side of paradise.</p>
+        <div class="title-actions">
+          <button id="startBtn" class="primary-btn" type="button">
+            <span id="startLabel">ENTER VICE CITY</span>
+            <kbd>↵</kbd>
+          </button>
+          <button id="titleAudio" class="ghost-btn" type="button" aria-label="Toggle audio">SOUND ON</button>
+        </div>
+        <div class="title-meta">
+          <span><b>WASD</b> MOVE</span>
+          <span><b>E</b> DRIVE</span>
+          <span><b>LMB</b> SHOOT</span>
+          <span><b>ESC</b> PAUSE</span>
+        </div>
+      </div>
+
+      <div class="title-side">
+        <div class="side-rule"></div>
+        <div class="side-label">LIVE THE<br />NIGHT</div>
+        <div class="side-coords">25.7617° N<br />80.1918° W</div>
+      </div>
+
+      <div class="title-footer">
+        <span>© 1986 NIGHT CITY PICTURES</span>
+        <span class="title-tip">HEADPHONES RECOMMENDED</span>
+        <span>A FICTIONAL WORK</span>
+      </div>
+    </section>
+
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top-left">
+        <div class="job-card">
+          <div class="job-eyebrow"><span class="job-dot"></span><span id="jobLabel">CURRENT JOB</span></div>
+          <h2 id="jobTitle">SUNSET SCORE</h2>
+          <div id="objectiveText">Steal the neon Banshee</div>
+          <div class="job-distance"><span id="objectiveDistance">—</span><span id="objectiveArrow" class="nav-arrow">▲</span></div>
+          <div class="job-progress"><i id="jobProgress"></i></div>
+        </div>
+        <div id="collectCounter" class="collect-counter"><span class="flamingo-icon">◒</span><b id="collectCount">0</b><span>/ 10 FLAMINGOS</span></div>
+      </div>
+
+      <div class="compass-wrap">
+        <div class="compass" id="compass">
+          <div class="compass-strip" id="compassStrip"></div>
+          <div class="compass-notch"></div>
+        </div>
+        <div class="street-name" id="streetName">OCEAN DRIVE</div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="wanted" id="wanted">
+          <span class="wanted-label">WANTED</span>
+          <div class="stars" id="wantedStars">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="evade" id="evade"><i id="evadeBar"></i></div>
+        </div>
+        <div class="wallet">
+          <span class="wallet-label">CASH</span>
+          <strong id="cashText">$0</strong>
+        </div>
+      </div>
+
+      <div class="subtitle" id="subtitle">
+        <span class="speaker" id="subtitleSpeaker">LUZ</span>
+        <span id="subtitleText"></span>
+      </div>
+
+      <div id="missionSplash" class="mission-splash hidden">
+        <div class="splash-rule"></div>
+        <div class="splash-kicker" id="splashKicker">NEW JOB</div>
+        <h2 id="splashTitle">SUNSET SCORE</h2>
+        <div class="splash-sub"><span id="splashPlace">VICE BEACH</span><b>·</b><span id="splashTime">7:42 PM</span></div>
+        <div class="splash-rule"></div>
+      </div>
+
+      <div id="toast" class="toast"><span id="toastTitle"></span><b id="toastBody"></b></div>
+
+      <div class="reticle" id="reticle">
+        <i class="r-dot"></i><i class="r-t"></i><i class="r-r"></i><i class="r-b"></i><i class="r-l"></i>
+      </div>
+      <div class="hitmarker" id="hitmarker"></div>
+
+      <div class="hud-bottom">
+        <div class="left-stack">
+          <div class="minimap-shell">
+            <div class="minimap-head"><span id="districtName">VICE BEACH</span><span id="clockText">19:42</span></div>
+            <div class="minimap-frame">
+              <canvas id="minimap" width="420" height="300"></canvas>
+              <div class="minimap-gloss"></div>
+            </div>
+          </div>
+          <div class="vitals">
+            <div class="portrait">L</div>
+            <div class="bars">
+              <div class="bar health"><i id="healthBar"></i><span class="bar-tag">HP</span></div>
+              <div class="bar armor"><i id="armorBar"></i><span class="bar-tag">AR</span></div>
+            </div>
+            <div class="vitals-num"><span id="healthText">100</span><small>HP</small></div>
+          </div>
+        </div>
+
+        <div class="right-stack">
+          <div class="interact" id="interact"><kbd>E</kbd><span id="interactText">ENTER VEHICLE</span></div>
+          <div class="weapon-card" id="weaponCard">
+            <div class="weapon-silhouette">
+              <svg viewBox="0 0 100 42" aria-hidden="true"><path d="M8 14h59l8-5h13v9H63l-4 8H43l5-8H31l-7 18H15l5-18H8z"/><path d="M72 18h17v5H72z"/></svg>
+            </div>
+            <div class="weapon-meta"><span id="weaponName">NIGHTFALL 9</span><b><span id="ammoText">12</span><small>/∞</small></b></div>
+          </div>
+          <div class="radio" id="radioCard">
+            <div class="radio-eq"><i></i><i></i><i></i><i></i><i></i></div>
+            <div><span class="radio-label">RADIO</span><b id="radioText">WAVE 103.7 · NIGHT DRIVE</b></div>
+            <kbd>M</kbd>
+          </div>
+        </div>
+      </div>
+
+      <div id="driveHud" class="drive-hud hidden">
+        <div class="speedo"><b id="speedText">0</b><span>MPH</span></div>
+        <div class="gearbox"><span id="gearText">D</span></div>
+        <div class="car-name" id="carName">BANSHEE</div>
+      </div>
+
+      <div id="mobileControls" class="mobile-controls" aria-hidden="true">
+        <div id="touchStick" class="touch-stick"><i></i></div>
+        <div class="touch-actions">
+          <button data-touch="fire">FIRE</button>
+          <button data-touch="enter">E</button>
+          <button data-touch="sprint">RUN</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="overlay pause-screen hidden">
+      <div class="pause-inner">
+        <div class="pause-kicker">PAUSED</div>
+        <h2>NEON<br />TIDE</h2>
+        <div class="pause-grid">
+          <div class="pause-col">
+            <span class="micro">CONTROLS</span>
+            <p><kbd>WASD</kbd> Move / steer</p>
+            <p><kbd>Mouse</kbd> Camera</p>
+            <p><kbd>Shift</kbd> Sprint / boost</p>
+            <p><kbd>Space</kbd> Jump / handbrake</p>
+            <p><kbd>E</kbd> Enter / exit / interact</p>
+            <p><kbd>LMB</kbd> Fire</p>
+            <p><kbd>RMB</kbd> Aim</p>
+            <p><kbd>R</kbd> Reload</p>
+            <p><kbd>M</kbd> Mute radio</p>
+          </div>
+          <div class="pause-col">
+            <span class="micro">SESSION</span>
+            <p><b id="pauseMission">SUNSET SCORE</b></p>
+            <p>Flamingos <span id="pauseFlamingos">0 / 10</span></p>
+            <p>Cash <span id="pauseCash">$0</span></p>
+            <p>Wanted <span id="pauseWanted">Clear</span></p>
+          </div>
+        </div>
+        <div class="pause-actions">
+          <button id="resumeBtn" class="primary-btn" type="button">RESUME <kbd>ESC</kbd></button>
+          <button id="restartBtn" class="ghost-btn" type="button">RESTART JOB</button>
+          <button id="quitBtn" class="ghost-btn" type="button">QUIT TO TITLE</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="overlay result-screen hidden">
+      <div class="result-card">
+        <div class="result-kicker" id="resultKicker">JOB COMPLETE</div>
+        <h2 id="resultTitle">MISSION<br />PASSED</h2>
+        <div class="result-stars" id="resultStars">★★★★★</div>
+        <div class="result-stats" id="resultStats">
+          <div><span>PAYOUT</span><b id="resultPayout">$25,000</b></div>
+          <div><span>FLAMINGOS</span><b id="resultFlames">0 / 10</b></div>
+          <div><span>HEAT</span><b id="resultHeat">CLEARED</b></div>
+        </div>
+        <p id="resultCopy">Word travels fast on the beach. Tonight, the city knows your name.</p>
+        <button id="continueBtn" class="primary-btn" type="button">KEEP THE NIGHT GOING <kbd>↵</kbd></button>
+      </div>
+    </section>
+
+    <section id="wastedScreen" class="overlay wasted-screen hidden">
+      <div class="wasted-copy">
+        <span id="wastedKicker">YOU DIED</span>
+        <h2 id="wastedTitle">WASTED</h2>
+        <p id="wastedCopy">The night always wins.</p>
+        <button id="respawnBtn" class="primary-btn" type="button">PRESS <kbd>↵</kbd> TO GET UP</button>
+      </div>
+    </section>
+
+    <div id="pointerHint" class="pointer-hint hidden">CLICK TO TAKE CONTROL</div>
+    <div id="fade" class="fade"></div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
