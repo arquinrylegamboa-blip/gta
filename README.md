@@ -31,11 +31,12 @@ Open the printed local URL and choose **ENTER VICE CITY**. No build step is requ
 - Drivable cars with arcade handling, entering/exiting, boost, and handbrake turns.
 - Pedestrians, police cruisers, shooting with tracers, health/armor, cash payouts, and respawning.
 - Ten hidden neon flamingos, a minimap, compass, wanted stars, radio, and a procedural audio engine.
+- A 100% completion finale: collect every flamingo after the score to earn the **NEON LEGEND** ending.
 - Responsive HUD and touch controls for mobile browsers.
 
 ## Verification
 
-The repo includes browser-captured screenshots in `screenshots/` for the title, driving, marina, briefcase, police chase, and mission result states. The end-to-end mission was exercised with Playwright in the local preview runtime.
+Browser verification captures are saved locally in `screenshots/` for the title, driving, marina, briefcase, police chase, mission result, finale, and mobile layouts. The end-to-end mission, death/respawn flow, 100% **NEON LEGEND** finale, and free-roam continuation were exercised with Playwright in the local preview runtime with no page or console errors.
 
 <!-- omgithub:readme:start -->
 ## 🚀 Build, play, and remix with OMGithub
