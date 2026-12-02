@@ -657,6 +657,12 @@ body.playing .letterbox.bottom { transform: translateY(100%); }
 .result-stats b { font-family: var(--display); font-size: 20px; font-weight: 400; color: var(--mint); letter-spacing: 0.04em; }
 .result-card p { margin: 15px 0 18px; text-align: center; font-size: 10px; line-height: 1.6; color: rgba(255, 243, 228, 0.6); }
 .result-card .primary-btn { width: 100%; }
+.result-screen.paradise { background: radial-gradient(circle at 50% 45%, rgba(74, 19, 53, 0.58), rgba(5, 3, 14, 0.93)); }
+.result-screen.paradise .result-card { border-color: rgba(255, 95, 154, 0.5); box-shadow: 0 30px 90px rgba(255, 61, 129, 0.18), 0 30px 80px rgba(0, 0, 0, 0.45); }
+.result-screen.paradise .result-card::before { background: linear-gradient(90deg, transparent, var(--pink), transparent); }
+.result-screen.paradise .result-kicker,
+.result-screen.paradise .result-stars { color: var(--pink); text-shadow: 0 0 16px rgba(255, 61, 129, 0.6); }
+.result-screen.paradise .result-card h2 { color: #fff1f5; text-shadow: 0 0 42px rgba(255, 61, 129, 0.28); }
 
 .wasted-screen { background: radial-gradient(circle, rgba(60, 7, 19, 0.4), rgba(4, 2, 10, 0.95)); }
 .wasted-copy { text-align: center; }
@@ -743,7 +749,7 @@ body.playing .letterbox.bottom { transform: translateY(100%); }
   .weapon-silhouette { display: none; }
   .weapon-card { min-width: 85px; }
   .hud-bottom { padding: 0 12px 10px; }
-  .subtitle { width: 90vw; bottom: 21%; font-size: 10px; }
+  .subtitle { width: 86vw; bottom: 27%; font-size: 10px; }
   .hide-mobile { display: none !important; }
 }
 

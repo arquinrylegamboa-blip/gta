@@ -38,6 +38,7 @@ const state = {
   aim: false,
   stage: 0,
   completed: false,
+  paradise: false,
   flamingos: 0,
   evade: 0,
   evadeShown: false,
@@ -214,6 +215,8 @@ function setCash(value, silent = false) {
 
 function resetPickups() {
   state.flamingos = 0;
+  state.paradise = false;
+  $('resultScreen')?.classList.remove('paradise');
   for (const f of pickups) {
     f.visible = true;
     f.userData.collected = false;
@@ -702,7 +705,7 @@ function startGame() {
     player.visible = true;
     player.position.copy(WORLD.startPlayer);
     player.rotation.y = -Math.PI / 2;
-    camYaw = Math.PI / 2;
+    camYaw = Math.PI / 2 + .62;
     camPitch = .13;
     camSmooth.copy(player.position).add(new THREE.Vector3(4, 3, 0));
     camTarget.copy(player.position).add(new THREE.Vector3(0, 1.35, 0));
@@ -725,7 +728,7 @@ function pauseGame() {
   input.mouseDown = false;
   input.rightDown = false;
   document.exitPointerLock?.();
-  $('pauseMission').textContent = state.completed ? 'FREE ROAM' : 'SUNSET SCORE';
+  $('pauseMission').textContent = state.paradise ? 'NEON LEGEND · 100%' : state.completed ? 'FREE ROAM' : 'SUNSET SCORE';
   $('pauseFlamingos').textContent = `${state.flamingos} / 10`;
   $('pauseScreen').classList.remove('hidden');
   $('pointerHint').classList.add('hidden');
@@ -780,10 +783,44 @@ function completeMission() {
   $('jobProgress').style.width = '100%';
   addCash(25000);
   audio.pickup();
+  $('resultScreen').classList.remove('paradise');
+  $('resultKicker').textContent = 'JOB COMPLETE';
+  $('resultTitle').innerHTML = 'MISSION<br />PASSED';
+  $('resultCopy').textContent = 'Word travels fast on the beach. Tonight, the city knows your name.';
+  $('continueBtn').innerHTML = 'KEEP THE NIGHT GOING <kbd>↵</kbd>';
   $('resultPayout').textContent = '$25,000';
   $('resultFlames').textContent = `${state.flamingos} / 10`;
   $('resultHeat').textContent = 'CLEARED';
   setTimeout(() => $('resultScreen').classList.remove('hidden'), 650);
+}
+
+function finishParadise() {
+  if (state.paradise || !state.completed || state.flamingos < 10) return;
+  if (state.mode !== 'playing') { setTimeout(finishParadise, 1200); return; }
+  state.paradise = true;
+  state.mode = 'result';
+  state.resultShown = true;
+  state.target = null;
+  waypoint.visible = false;
+  document.exitPointerLock?.();
+  $('pointerHint').classList.add('hidden');
+  $('jobLabel').textContent = '100% COMPLETE';
+  $('jobTitle').textContent = 'NEON LEGEND';
+  $('objectiveText').textContent = 'Paradise found.';
+  $('jobProgress').style.width = '100%';
+  $('resultKicker').textContent = 'PARADISE FOUND';
+  $('resultTitle').innerHTML = 'NEON<br />LEGEND';
+  $('resultStars').textContent = '★★★★★';
+  $('resultPayout').textContent = '$5,000';
+  $('resultFlames').textContent = '10 / 10';
+  $('resultHeat').textContent = 'CLEARED';
+  $('resultCopy').textContent = 'Every flamingo. Every backstreet. The city belongs to you now.';
+  $('continueBtn').innerHTML = 'KEEP CRUISING <kbd>↵</kbd>';
+  $('resultScreen').classList.add('paradise');
+  $('resultScreen').classList.remove('hidden');
+  audio.pickup();
+  addImpact(player.position.clone().setY(2.4), 0xff5a9b, 8);
+  toast('NEON LEGEND', '100% complete · The night is yours', 5200);
 }
 
 function continueFreeRoam() {
@@ -791,6 +828,17 @@ function continueFreeRoam() {
   state.mode = 'playing';
   state.stage = 6;
   state.resultShown = false;
+  if (state.paradise) {
+    $('jobLabel').textContent = '100% COMPLETE';
+    $('jobTitle').textContent = 'NEON LEGEND';
+    $('objectiveText').textContent = 'The city is yours';
+    $('jobProgress').style.width = '100%';
+    setObjective('The city is yours', null, 100);
+    requestLock();
+    drawMiniMap();
+    toast('NEON LEGEND', 'Every flamingo found. Keep cruising Vice Beach.');
+    return;
+  }
   $('jobLabel').textContent = 'FREE ROAM';
   $('jobTitle').textContent = 'VICE BEACH';
   const nearest = nearestFlamingo();
@@ -803,6 +851,7 @@ function continueFreeRoam() {
   requestLock();
   drawMiniMap();
   toast('FREE ROAM', 'The city is yours. Find 10 neon flamingos.');
+  if (state.flamingos >= 10) setTimeout(finishParadise, 1200);
 }
 
 function nearestFlamingo() {
@@ -1870,6 +1919,7 @@ function checkFlamingos() {
       if (state.flamingos === 10) {
         addCash(5000);
         toast('PARADISE FOUND', 'All 10 flamingos · +$5,000', 5000);
+        if (state.completed) setTimeout(finishParadise, 1500);
       }
       if (state.stage === 6) {
         const n = nearestFlamingo();
